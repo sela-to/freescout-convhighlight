@@ -9,6 +9,58 @@ use Illuminate\Routing\Controller;
 class ConvHighlightController extends Controller
 {
     /**
+     * Max number of conversations which can be checked in one request.
+     */
+    const MAX_IDS = 200;
+
+    /**
+     * Current viewers of the conversations shown in the list.
+     *
+     * The list is updated by realtime events, but the "finished viewing" event is sent
+     * by FreeScout only from cron, so it can be late or never come (cron not running every
+     * minute, connection lost, laptop sleeping...). The browser asks this endpoint every
+     * few seconds and replaces the highlight with the current state, so stale highlights
+     * can not pile up.
+     *
+     * Returns {conversation_id: [{user_id, name, replying}, ...], ...}
+     * (an empty list for conversations nobody else is viewing).
+     */
+    public function viewers(Request $request)
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return response()->json([]);
+        }
+
+        $ids = $request->input('ids');
+        if (!is_array($ids)) {
+            $ids = explode(',', (string)$ids);
+        }
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids), function ($id) {
+            return $id > 0;
+        }))), 0, self::MAX_IDS);
+
+        if (!$ids) {
+            return response()->json([]);
+        }
+
+        // Only conversations from mailboxes the user has access to.
+        $query = \App\Conversation::whereIn('id', $ids);
+        if (!$user->isAdmin()) {
+            $query->whereIn('mailbox_id', $user->mailboxesIdsCanView());
+        }
+        $allowed_ids = $query->pluck('id')->all();
+
+        $result = [];
+        foreach ($allowed_ids as $id) {
+            $result[(int)$id] = \Modules\ConvHighlight\Providers\ConvHighlightServiceProvider::getViewers($id);
+        }
+
+        return response()->json((object)$result)
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
+
+    /**
      * User left the conversation page (closed the tab, went back to the list, opened another page).
      *
      * FreeScout itself notices this only via cron (freescout:check-conv-viewers, once a minute),
