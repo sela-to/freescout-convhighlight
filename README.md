@@ -20,8 +20,11 @@ Wymagania: FreeScout 1.8.x z włączonymi powiadomieniami w czasie rzeczywistym 
 - Ktoś wychodzi z rozmowy (zamyka kartę, wraca do listy, przechodzi gdzie indziej): przeglądarka od razu
   wysyła informację do modułu, więc podświetlenie znika w ciągu kilku sekund, a nie po ok. minucie jak w samym
   FreeScout. To samo przyspiesza znikanie awatara w widoku rozmowy u innych osób.
-- Gdy ktoś ma rozmowę otwartą w tle (inna karta na wierzchu) i nie pisze odpowiedzi, FreeScout po ok. 30–60 s
-  przestaje go liczyć jako przeglądającego (przez cron `schedule:run`), więc podświetlenie też zniknie.
+- Dodatkowo lista co 10 s pyta serwer o aktualny stan (tylko gdy karta jest na wierzchu) i usuwa podświetlenia,
+  które już nie obowiązują. Dzięki temu nieaktualne „przegląda” nie zostaje na liście, nawet gdy informacja
+  o wyjściu z rozmowy nie dotarła (np. cron nie działa co minutę, uśpiony laptop, zerwane połączenie).
+  Osoba, która ma rozmowę otwartą w tle (inna karta na wierzchu) i nie pisze odpowiedzi, znika po ok. 30–40 s.
+- Wiersze dodawane pod rozmową przez inne moduły (np. pola z modułu Custom Fields) są podświetlane razem z nią.
 
 ## Aktualizacje z GitHuba
 Gdy na GitHubie pojawi się nowe [wydanie](https://github.com/sela-to/freescout-convhighlight/releases),
