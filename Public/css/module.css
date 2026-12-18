@@ -27,14 +27,14 @@
 /* ---------- 2. Conversations someone else is viewing / replying to: yellow ---------- */
 
 /* Light theme */
-.table-conversations tbody tr.conv-row.chl-busy {
+.table-conversations tbody tr.chl-busy {
     --chl-bg:        #fff1b8;
     --chl-bg-hover:  #ffe98f;
     --chl-bar:       #f59e0b;
     --chl-pill-bg:   #f59e0b;
     --chl-pill-text: #3b2600;
 }
-.table-conversations tbody tr.conv-row.chl-busy.chl-replying {
+.table-conversations tbody tr.chl-busy.chl-replying {
     --chl-bg:        #ffe27a;
     --chl-bg-hover:  #ffd84f;
     --chl-bar:       #d97706;
@@ -42,14 +42,14 @@
     --chl-pill-text: #ffffff;
 }
 /* Dark mode */
-.dm .table-conversations tbody tr.conv-row.chl-busy {
+.dm .table-conversations tbody tr.chl-busy {
     --chl-bg:        #3d3210;
     --chl-bg-hover:  #4a3c12;
     --chl-bar:       #facc15;
     --chl-pill-bg:   #facc15;
     --chl-pill-text: #2a2000;
 }
-.dm .table-conversations tbody tr.conv-row.chl-busy.chl-replying {
+.dm .table-conversations tbody tr.chl-busy.chl-replying {
     --chl-bg:        #523f0c;
     --chl-bg-hover:  #5f4a0e;
     --chl-bar:       #fbbf24;
@@ -73,6 +73,32 @@
 .table.table-conversations tbody tr.conv-row.chl-busy > td:first-child {
     box-shadow: inset 5px 0 0 var(--chl-bar);
 }
+/* Extra rows printed by other modules under the conversation row (e.g. Custom Fields):
+   the same yellow, also over their own (e.g. blue "active") background.
+   The JS adds .chl-extra; the "+" rule covers the first extra row before the JS runs. */
+.table.table-conversations tbody tr.chl-extra.chl-busy,
+.table.table-conversations tbody tr.chl-extra.chl-busy > td,
+.table.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]),
+.table.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]) > td {
+    --conv-bg: var(--chl-bg);
+    --fs-row-active: var(--chl-bg);
+    --fs-row-active-hover: var(--chl-bg-hover);
+    background-color: var(--chl-bg) !important;
+    background-image: none !important;
+}
+.table.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]):not(.chl-extra) {
+    --chl-bg:  #fff1b8;
+    --chl-bar: #f59e0b;
+}
+.dm .table.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]):not(.chl-extra) {
+    --chl-bg:  #3d3210;
+    --chl-bar: #facc15;
+}
+.table.table-conversations tbody tr.chl-extra.chl-busy > td:first-child,
+.table.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]) > td:first-child {
+    box-shadow: inset 5px 0 0 var(--chl-bar);
+}
+
 /* Text on the yellow background in the light theme */
 html:not(.dm) .table-conversations tbody tr.conv-row.chl-busy .conv-customer-name,
 html:not(.dm) .table-conversations tbody tr.conv-row.chl-busy td.conv-subject p:first-of-type {
