@@ -24,11 +24,9 @@ Wymagania: FreeScout 1.8.x z włączonymi powiadomieniami w czasie rzeczywistym 
   przestaje go liczyć jako przeglądającego (przez cron `schedule:run`), więc podświetlenie też zniknie.
 
 ## Aktualizacje z GitHuba
-Moduł aktualizuje się sam z [GitHub Releases](https://github.com/sela-to/freescout-convhighlight/releases):
-- Codziennie o 04:17 (cron FreeScout `schedule:run`) moduł uruchamia `php artisan freescout:module-update convhighlight`.
-  FreeScout sprawdza wersję w `module.json` najnowszego wydania i gdy jest wyższa, pobiera `ConvHighlight.zip` i instaluje.
-- Nową wersję widać też od razu w **Zarządzaj → Moduły** (przycisk „Aktualizuj”).
-- Ręcznie: `php artisan freescout:module-update convhighlight`.
+Gdy na GitHubie pojawi się nowe [wydanie](https://github.com/sela-to/freescout-convhighlight/releases),
+w **Zarządzaj → Moduły** przy ConvHighlight pokaże się „Dostępna jest nowa wersja” z przyciskiem
+**Aktualizuj teraz**. Moduł nic nie aktualizuje sam. (Z konsoli: `php artisan freescout:module-update convhighlight`.)
 
 Wydanie nowej wersji: podnieś `"version"` w `module.json` i wypchnij na `main`. GitHub Actions
 (`.github/workflows/release.yml`) sam zbuduje `ConvHighlight.zip` i opublikuje wydanie `vX.Y.Z`.
