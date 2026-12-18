@@ -12,5 +12,10 @@
     "Preview": "Podgląd",
     "Conversation subject": "Temat rozmowy",
     "Restore defaults": "Przywróć domyślne",
-    "Colours of conversations in the conversations list. Changes are visible to all users after the page is refreshed.": "Kolory rozmów na liście. Zmiany widzą wszyscy użytkownicy po odświeżeniu strony."
+    "Conversations list": "Lista rozmów",
+    "Refresh automatically": "Odświeżaj automatycznie",
+    "Lists (Unassigned, Mine, Assigned...) update themselves without reloading the page: new and closed conversations, assignments, status changes made by other users. The list is not refreshed while conversations are selected or the browser tab is in the background.": "Listy (Nieprzypisane, Moje, Przypisane…) aktualizują się same, bez przeładowania strony: nowe i zamknięte rozmowy, przypisania, zmiany statusu zrobione przez innych. Lista nie odświeża się, gdy są zaznaczone rozmowy albo karta przeglądarki jest w tle.",
+    "Check every": "Sprawdzaj co",
+    ":count s": ":count s",
+    "Conversations list settings. Changes are visible to all users after the page is refreshed.": "Ustawienia listy rozmów. Zmiany widzą wszyscy użytkownicy po odświeżeniu strony."
 }

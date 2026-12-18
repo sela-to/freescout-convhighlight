@@ -35,6 +35,14 @@ class ConvHighlightServiceProvider extends ServiceProvider
     const OPTION_COLORS = 'convhighlight_colors';
 
     /**
+     * Automatic refresh of the conversations list: on/off and interval in seconds.
+     */
+    const OPTION_AUTO_REFRESH = 'convhighlight_auto_refresh';
+    const OPTION_REFRESH_INTERVAL = 'convhighlight_refresh_interval';
+    const DEFAULT_REFRESH_INTERVAL = 30;
+    public static $refresh_intervals = [10, 15, 30, 60];
+
+    /**
      * Default colours: the same as in Public/css/module.css.
      * bg = row background, bar = bar on the left edge, accent = bar + label with names.
      */
@@ -86,6 +94,10 @@ class ConvHighlightServiceProvider extends ServiceProvider
         // Colours chosen in the settings.
         \Eventy::addAction('layout.head', function () {
             echo self::colorsStyle();
+            // Tells module.js to refresh the conversations list automatically.
+            if (auth()->check() && \Option::get(self::OPTION_AUTO_REFRESH)) {
+                echo '<meta name="convhighlight-refresh" content="'.(int)self::getRefreshInterval().'">'."\n";
+            }
         });
 
         // Settings section: Manage → Settings → ConvHighlight.
@@ -100,6 +112,8 @@ class ConvHighlightServiceProvider extends ServiceProvider
                 return $settings;
             }
             $settings[self::OPTION_COLORS] = self::getColors();
+            $settings[self::OPTION_AUTO_REFRESH] = (int)\Option::get(self::OPTION_AUTO_REFRESH);
+            $settings[self::OPTION_REFRESH_INTERVAL] = self::getRefreshInterval();
 
             return $settings;
         }, 20, 2);
@@ -109,7 +123,8 @@ class ConvHighlightServiceProvider extends ServiceProvider
                 return $params;
             }
             $params['template_vars'] = [
-                'default_colors' => self::$default_colors,
+                'default_colors'    => self::$default_colors,
+                'refresh_intervals' => self::$refresh_intervals,
             ];
             $params['validator_rules'] = [
                 'settings.'.self::OPTION_COLORS.'.*' => 'nullable|regex:/^#[0-9a-fA-F]{6}$/',
@@ -141,6 +156,11 @@ class ConvHighlightServiceProvider extends ServiceProvider
                 }
             }
             $all = $request->settings ?: [];
+            if (isset($all[self::OPTION_REFRESH_INTERVAL])
+                && !in_array((int)$all[self::OPTION_REFRESH_INTERVAL], self::$refresh_intervals)
+            ) {
+                $all[self::OPTION_REFRESH_INTERVAL] = self::DEFAULT_REFRESH_INTERVAL;
+            }
             if ($colors) {
                 $all[self::OPTION_COLORS] = $colors;
             } else {
@@ -196,6 +216,13 @@ class ConvHighlightServiceProvider extends ServiceProvider
         }
 
         return $colors;
+    }
+
+    public static function getRefreshInterval()
+    {
+        $interval = (int)\Option::get(self::OPTION_REFRESH_INTERVAL, self::DEFAULT_REFRESH_INTERVAL);
+
+        return in_array($interval, self::$refresh_intervals) ? $interval : self::DEFAULT_REFRESH_INTERVAL;
     }
 
     /**

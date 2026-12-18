@@ -36,6 +36,13 @@ Wydanie nowej wersji: podnieś `"version"` w `module.json` i wypchnij na `main`.
 
 Uwaga: wersje do 1.1.0 nie miały adresów aktualizacji, więc wersję 1.2.0 trzeba zainstalować ręcznie raz.
 
+## Automatyczne odświeżanie listy (opcjonalne)
+**Zarządzaj → Ustawienia → Podświetlanie → Odświeżaj automatycznie** (domyślnie wyłączone).
+FreeScout sam odświeża listę tylko wtedy, gdy przychodzi nowa wiadomość. Po włączeniu tej opcji listy
+(Nieprzypisane, Moje, Przypisane…) co 10/15/30/60 s sprawdzają, czy coś się zmieniło (zamknięcie, przypisanie,
+zmiana statusu, usunięcie przez kogoś innego), i podmieniają tabelę bez przeładowania strony, tylko gdy faktycznie
+jest zmiana. Lista nie odświeża się, gdy są zaznaczone rozmowy, otwarte menu albo karta jest w tle.
+
 ## Zmiana kolorów
 **Zarządzaj → Ustawienia → Podświetlanie** (tylko administrator). Osobno dla jasnego i ciemnego motywu
 można ustawić tło i pasek nowych rozmów oraz tło i kolor paska/etykiety dla „ktoś przegląda” i „ktoś odpowiada”.

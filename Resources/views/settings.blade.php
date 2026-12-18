@@ -18,8 +18,39 @@
     <div class="form-group">
         <div class="col-sm-offset-2 col-sm-8">
             <p class="help-block">
-                {{ __('Colours of conversations in the conversations list. Changes are visible to all users after the page is refreshed.') }}
+                {{ __('Conversations list settings. Changes are visible to all users after the page is refreshed.') }}
             </p>
+        </div>
+    </div>
+
+    @php
+        $chl_refresh = \Modules\ConvHighlight\Providers\ConvHighlightServiceProvider::OPTION_AUTO_REFRESH;
+        $chl_interval = \Modules\ConvHighlight\Providers\ConvHighlightServiceProvider::OPTION_REFRESH_INTERVAL;
+    @endphp
+    <h3 class="subheader">{{ __('Conversations list') }}</h3>
+
+    <div class="form-group">
+        <label for="chl_auto_refresh" class="col-sm-2 control-label">{{ __('Refresh automatically') }}</label>
+        <div class="col-sm-8">
+            <div class="controls">
+                <div class="onoffswitch-wrap">
+                    <div class="onoffswitch">
+                        <input type="checkbox" name="settings[{{ $chl_refresh }}]" value="1" id="chl_auto_refresh" class="onoffswitch-checkbox" @if (old('settings.'.$chl_refresh, $settings[$chl_refresh]))checked="checked"@endif>
+                        <label class="onoffswitch-label" for="chl_auto_refresh"></label>
+                    </div>
+                </div>
+            </div>
+            <p class="help-block">
+                {{ __('Lists (Unassigned, Mine, Assigned...) update themselves without reloading the page: new and closed conversations, assignments, status changes made by other users. The list is not refreshed while conversations are selected or the browser tab is in the background.') }}
+            </p>
+            <div class="controls form-inline">
+                <label for="chl_refresh_interval" class="control-label">{{ __('Check every') }}</label>
+                <select id="chl_refresh_interval" class="form-control input-sm" name="settings[{{ $chl_interval }}]">
+                    @foreach ($refresh_intervals as $seconds)
+                        <option value="{{ $seconds }}" @if ((int)old('settings.'.$chl_interval, $settings[$chl_interval]) == $seconds)selected="selected"@endif>{{ __(':count s', ['count' => $seconds]) }}</option>
+                    @endforeach
+                </select>
+            </div>
         </div>
     </div>
 
