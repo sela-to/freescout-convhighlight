@@ -1,7 +1,7 @@
 {
     "name": "ConvHighlight",
     "alias": "convhighlight",
-    "description": "Wyraźniejsze wyróżnienie nowych (aktywnych) rozmów na intensywny niebiesko oraz podświetlenie na żółto rozmów, które ktoś aktualnie przegląda lub na które odpowiada.",
+    "description": "Wyraźniejsze wyróżnienie nowych (aktywnych) konwersacji na niebieski kolor oraz podświetlenie na żółto rozmów, które ktoś aktualnie przegląda lub odpowiada.",
     "version": "1.2.0",
     "detailsUrl": "https://github.com/sela-to/freescout-convhighlight",
     "author": "Selato",
