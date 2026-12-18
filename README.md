@@ -37,7 +37,11 @@ Wydanie nowej wersji: podnieś `"version"` w `module.json` i wypchnij na `main`.
 Uwaga: wersje do 1.1.0 nie miały adresów aktualizacji, więc wersję 1.2.0 trzeba zainstalować ręcznie raz.
 
 ## Zmiana kolorów
-Wszystkie kolory są na górze pliku `Public/css/module.css` (osobno dla jasnego i ciemnego motywu).
+**Zarządzaj → Ustawienia → Podświetlanie** (tylko administrator). Osobno dla jasnego i ciemnego motywu
+można ustawić tło i pasek nowych rozmów oraz tło i kolor paska/etykiety dla „ktoś przegląda” i „ktoś odpowiada”.
+Pod wyborem kolorów jest podgląd na żywo, a przycisk **Przywróć domyślne** wraca do kolorów modułu.
+Kolor najechania i kolor tekstu (jasny/ciemny) moduł dobiera sam, żeby tekst był czytelny.
+Domyślne kolory są na górze pliku `Public/css/module.css`.
 
 ## Uwagi
 - Własne rozmowy nie są podświetlane na żółto (tak jak w FreeScout, widzisz tylko innych użytkowników).

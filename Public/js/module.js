@@ -13,6 +13,60 @@ $(document).ready(function() {
 	// Viewers added by a realtime event are kept this long even if the server does not list them yet (ms).
 	var EVENT_GRACE = 20000;
 
+	// Settings page (Manage → Settings → Highlighting): live preview and "Restore defaults".
+	var settings_form = $('#chl-settings');
+	if (settings_form.length) {
+		var hexToRgb = function(hex) {
+			return [parseInt(hex.substr(1, 2), 16), parseInt(hex.substr(3, 2), 16), parseInt(hex.substr(5, 2), 16)];
+		};
+		// The same check as isLight() in the service provider.
+		var isLight = function(hex) {
+			var l = $.map(hexToRgb(hex), function(c) {
+				c = c / 255;
+				return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+			});
+			var lum = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+			return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05);
+		};
+		var color = function(key) {
+			return settings_form.find('input[data-key="'+key+'"]').val() || '#000000';
+		};
+		var updatePreview = function() {
+			settings_form.find('.chl-preview').each(function() {
+				var preview = $(this);
+				var theme = preview.attr('data-theme');
+				var bg = color(theme+'_active_bg');
+				preview.find('.chl-preview-active').css({
+					'background-color': bg,
+					'box-shadow': 'inset 5px 0 0 '+color(theme+'_active_bar'),
+					'color': isLight(bg) ? '#111827' : '#f9fafb'
+				});
+				$.each(['busy', 'reply'], function(i, kind) {
+					var bg = color(theme+'_'+kind+'_bg');
+					var accent = color(theme+'_'+kind+'_accent');
+					var row = preview.find('.chl-preview-'+kind);
+					row.css({
+						'background-color': bg,
+						'box-shadow': 'inset 5px 0 0 '+accent,
+						'color': isLight(bg) ? '#111827' : '#f9fafb'
+					});
+					row.find('.chl-preview-pill').css({
+						'background-color': accent,
+						'color': isLight(accent) ? '#1f1f1f' : '#ffffff'
+					});
+				});
+			});
+		};
+		settings_form.on('input change', 'input[type="color"]', updatePreview);
+		$('#chl-reset').on('click', function() {
+			settings_form.find('input[type="color"]').each(function() {
+				$(this).val($(this).attr('data-default'));
+			});
+			updatePreview();
+		});
+		updatePreview();
+	}
+
 	// On a conversation page: tell the server immediately when the user leaves the page,
 	// so that other users stop seeing the conversation as busy right away (not after ~1 minute).
 	var conversation_id = parseInt(getGlobalAttr('conversation_id'));

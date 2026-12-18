@@ -29,8 +29,34 @@ class ConvHighlightServiceProvider extends ServiceProvider
      */
     protected $defer = false;
 
+    /**
+     * Name of the option with colours chosen in Manage → Settings → ConvHighlight.
+     */
+    const OPTION_COLORS = 'convhighlight_colors';
+
+    /**
+     * Default colours: the same as in Public/css/module.css.
+     * bg = row background, bar = bar on the left edge, accent = bar + label with names.
+     */
+    public static $default_colors = [
+        'light_active_bg'     => '#d6e4ff',
+        'light_active_bar'    => '#1d4ed8',
+        'light_busy_bg'       => '#fff1b8',
+        'light_busy_accent'   => '#f59e0b',
+        'light_reply_bg'      => '#ffe27a',
+        'light_reply_accent'  => '#d97706',
+        'dark_active_bg'      => '#1d3466',
+        'dark_active_bar'     => '#3b82f6',
+        'dark_busy_bg'        => '#3d3210',
+        'dark_busy_accent'    => '#facc15',
+        'dark_reply_bg'       => '#523f0c',
+        'dark_reply_accent'   => '#fbbf24',
+    ];
+
     public function boot()
     {
+        $this->loadViewsFrom(__DIR__.'/../Resources/views', 'convhighlight');
+        $this->loadJsonTranslationsFrom(__DIR__.'/../Resources/lang');
         $this->hooks();
     }
 
@@ -56,6 +82,74 @@ class ConvHighlightServiceProvider extends ServiceProvider
 
             return $javascripts;
         });
+
+        // Colours chosen in the settings.
+        \Eventy::addAction('layout.head', function () {
+            echo self::colorsStyle();
+        });
+
+        // Settings section: Manage → Settings → ConvHighlight.
+        \Eventy::addFilter('settings.sections', function ($sections) {
+            $sections[CONVHIGHLIGHT_MODULE] = ['title' => __('Highlighting'), 'icon' => 'tint', 'order' => 550];
+
+            return $sections;
+        });
+
+        \Eventy::addFilter('settings.section_settings', function ($settings, $section) {
+            if ($section != CONVHIGHLIGHT_MODULE) {
+                return $settings;
+            }
+            $settings[self::OPTION_COLORS] = self::getColors();
+
+            return $settings;
+        }, 20, 2);
+
+        \Eventy::addFilter('settings.section_params', function ($params, $section) {
+            if ($section != CONVHIGHLIGHT_MODULE) {
+                return $params;
+            }
+            $params['template_vars'] = [
+                'default_colors' => self::$default_colors,
+            ];
+            $params['validator_rules'] = [
+                'settings.'.self::OPTION_COLORS.'.*' => 'nullable|regex:/^#[0-9a-fA-F]{6}$/',
+            ];
+
+            return $params;
+        }, 20, 2);
+
+        \Eventy::addFilter('settings.view', function ($view, $section) {
+            if ($section != CONVHIGHLIGHT_MODULE) {
+                return $view;
+            }
+
+            return 'convhighlight::settings';
+        }, 20, 2);
+
+        // Store only known keys with valid values.
+        \Eventy::addFilter('settings.before_save', function ($request, $section, $settings) {
+            if ($section != CONVHIGHLIGHT_MODULE) {
+                return $request;
+            }
+            $input = $request->settings[self::OPTION_COLORS] ?? [];
+            $colors = [];
+            foreach (self::$default_colors as $key => $default) {
+                $value = is_array($input) ? self::sanitizeColor($input[$key] ?? null) : null;
+                // Keep only values which differ from the defaults.
+                if ($value && $value != $default) {
+                    $colors[$key] = $value;
+                }
+            }
+            $all = $request->settings ?: [];
+            if ($colors) {
+                $all[self::OPTION_COLORS] = $colors;
+            } else {
+                unset($all[self::OPTION_COLORS]);
+            }
+            $request->merge(['settings' => $all]);
+
+            return $request;
+        }, 20, 3);
 
         // Add classes to the row of a conversation which somebody else is viewing or replying to.
         // The output goes into the class="" attribute of the <tr>.
@@ -83,6 +177,140 @@ class ConvHighlightServiceProvider extends ServiceProvider
             }
             echo '<span class="chl-pill">'.$html.'</span>';
         });
+    }
+
+    /**
+     * Colours: defaults merged with the ones chosen in the settings.
+     */
+    public static function getColors()
+    {
+        $saved = \Option::get(self::OPTION_COLORS, []);
+        $colors = self::$default_colors;
+        if (is_array($saved)) {
+            foreach ($colors as $key => $default) {
+                $value = self::sanitizeColor($saved[$key] ?? null);
+                if ($value) {
+                    $colors[$key] = $value;
+                }
+            }
+        }
+
+        return $colors;
+    }
+
+    /**
+     * Returns the colour in "#rrggbb" form or null if it is not valid.
+     */
+    public static function sanitizeColor($value)
+    {
+        if (!is_string($value) || !preg_match('/^#[0-9a-fA-F]{6}$/', trim($value))) {
+            return null;
+        }
+
+        return strtolower(trim($value));
+    }
+
+    /**
+     * <style> with the colours chosen in the settings (empty if all colours are default).
+     */
+    public static function colorsStyle()
+    {
+        $colors = self::getColors();
+        if ($colors == self::$default_colors) {
+            return '';
+        }
+
+        $css = '';
+        foreach (['light' => 'html:not(.dm)', 'dark' => 'html.dm'] as $theme => $prefix) {
+            $vars = [];
+            $rows = [];
+            foreach (['active', 'busy', 'reply'] as $kind) {
+                $bg = $colors[$theme.'_'.$kind.'_bg'];
+                if ($bg != self::$default_colors[$theme.'_'.$kind.'_bg']) {
+                    $vars[] = '--chl-'.$kind.'-bg:'.$bg;
+                    // Hover: a bit darker on a light background, a bit lighter on a dark one.
+                    $vars[] = '--chl-'.$kind.'-hover:'.self::mixColor($bg, self::isLight($bg) ? '#000000' : '#ffffff', 0.07);
+                    // Readable text on the chosen background.
+                    $rows[$kind] = self::textVars($bg);
+                }
+                if ($kind == 'active') {
+                    $bar = $colors[$theme.'_active_bar'];
+                    if ($bar != self::$default_colors[$theme.'_active_bar']) {
+                        $vars[] = '--chl-active-bar:'.$bar;
+                    }
+                } else {
+                    $accent = $colors[$theme.'_'.$kind.'_accent'];
+                    if ($accent != self::$default_colors[$theme.'_'.$kind.'_accent']) {
+                        $vars[] = '--chl-'.$kind.'-accent:'.$accent;
+                        $vars[] = '--chl-'.$kind.'-pill-text:'.(self::isLight($accent) ? '#1f1f1f' : '#ffffff');
+                    }
+                }
+            }
+            if ($vars) {
+                $css .= $prefix.' .table-conversations{'.implode(';', $vars).'}';
+            }
+            $row_selectors = [
+                'active' => 'tr.conv-row.conv-active:not(.chl-busy)',
+                'busy'   => 'tr.chl-busy:not(.chl-replying)',
+                'reply'  => 'tr.chl-busy.chl-replying',
+            ];
+            foreach ($rows as $kind => $text_vars) {
+                $css .= $prefix.' .table-conversations tbody '.$row_selectors[$kind].'{'.$text_vars.'}';
+                // "body" makes it stronger than the default text colour in module.css.
+                $css .= $prefix.' body .table-conversations tbody '.$row_selectors[$kind].' .conv-customer-name,'
+                    .$prefix.' body .table-conversations tbody '.$row_selectors[$kind].' td.conv-subject p:first-of-type{color:var(--fs-text)}';
+            }
+        }
+        if (!$css) {
+            return '';
+        }
+
+        return '<style id="convhighlight-colors">'.$css.'</style>'."\n";
+    }
+
+    /**
+     * Text colour variables which are readable on the given background.
+     */
+    protected static function textVars($bg)
+    {
+        if (self::isLight($bg)) {
+            return '--fs-text:#111827;--fs-text-soft:#1f2937;--fs-text-muted:#4b5563';
+        } else {
+            return '--fs-text:#f9fafb;--fs-text-soft:#e5e7eb;--fs-text-muted:#c0c6d0';
+        }
+    }
+
+    protected static function rgb($color)
+    {
+        return [hexdec(substr($color, 1, 2)), hexdec(substr($color, 3, 2)), hexdec(substr($color, 5, 2))];
+    }
+
+    /**
+     * Relative luminance (WCAG) is above the middle: dark text reads better.
+     */
+    public static function isLight($color)
+    {
+        $l = [];
+        foreach (self::rgb($color) as $c) {
+            $c = $c / 255;
+            $l[] = $c <= 0.03928 ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4);
+        }
+        $luminance = 0.2126 * $l[0] + 0.7152 * $l[1] + 0.0722 * $l[2];
+
+        // Contrast with black is higher than with white.
+        return ($luminance + 0.05) / 0.05 > 1.05 / ($luminance + 0.05);
+    }
+
+    public static function mixColor($color, $with, $amount)
+    {
+        $a = self::rgb($color);
+        $b = self::rgb($with);
+        $result = '#';
+        for ($i = 0; $i < 3; $i++) {
+            $result .= sprintf('%02x', (int)round($a[$i] * (1 - $amount) + $b[$i] * $amount));
+        }
+
+        return $result;
     }
 
     /**
