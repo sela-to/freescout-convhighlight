@@ -1,0 +1,109 @@
+/*
+ * ConvHighlight: colours of conversation rows in the list.
+ * To change a colour, edit the variables below (light theme first, then dark mode).
+ */
+
+/* ---------- 1. New (active) conversations: a more intense blue ---------- */
+
+/* Light theme */
+.table-conversations tbody tr.conv-row.conv-active {
+    --fs-row-active:       #d6e4ff;
+    --fs-row-active-hover: #c7daff;
+    --fs-row-active-bar:   #1d4ed8;
+}
+/* Dark mode */
+.dm .table-conversations tbody tr.conv-row.conv-active {
+    --fs-row-active:       #1d3466;
+    --fs-row-active-hover: #234080;
+    --fs-row-active-bar:   #3b82f6;
+}
+/* Thicker bar on the left edge */
+@media (min-width: 1001px) {
+    .table-conversations tbody tr.conv-row.conv-active > td:first-child {
+        box-shadow: inset 5px 0 0 var(--fs-row-active-bar);
+    }
+}
+
+/* ---------- 2. Conversations someone else is viewing / replying to: yellow ---------- */
+
+/* Light theme */
+.table-conversations tbody tr.conv-row.chl-busy {
+    --chl-bg:        #fff1b8;
+    --chl-bg-hover:  #ffe98f;
+    --chl-bar:       #f59e0b;
+    --chl-pill-bg:   #f59e0b;
+    --chl-pill-text: #3b2600;
+}
+.table-conversations tbody tr.conv-row.chl-busy.chl-replying {
+    --chl-bg:        #ffe27a;
+    --chl-bg-hover:  #ffd84f;
+    --chl-bar:       #d97706;
+    --chl-pill-bg:   #d97706;
+    --chl-pill-text: #ffffff;
+}
+/* Dark mode */
+.dm .table-conversations tbody tr.conv-row.chl-busy {
+    --chl-bg:        #3d3210;
+    --chl-bg-hover:  #4a3c12;
+    --chl-bar:       #facc15;
+    --chl-pill-bg:   #facc15;
+    --chl-pill-text: #2a2000;
+}
+.dm .table-conversations tbody tr.conv-row.chl-busy.chl-replying {
+    --chl-bg:        #523f0c;
+    --chl-bg-hover:  #5f4a0e;
+    --chl-bar:       #fbbf24;
+    --chl-pill-bg:   #fbbf24;
+    --chl-pill-text: #2a2000;
+}
+
+/* "Busy" wins over "new" (blue) and over the default row colour */
+.table.table-conversations tbody tr.conv-row.chl-busy,
+.table.table-conversations tbody tr.conv-row.chl-busy:not(.conv-active),
+.table.table-conversations tbody tr.conv-row.chl-busy.conv-active {
+    --conv-bg: var(--chl-bg);
+    background-color: var(--chl-bg);
+}
+.table.table-conversations tbody tr.conv-row.chl-busy:hover,
+.table.table-conversations tbody tr.conv-row.chl-busy:not(.conv-active):not(.selected):hover,
+.table.table-conversations tbody tr.conv-row.chl-busy.conv-active:hover {
+    --conv-bg: var(--chl-bg-hover);
+    background-color: var(--chl-bg-hover);
+}
+.table.table-conversations tbody tr.conv-row.chl-busy > td:first-child {
+    box-shadow: inset 5px 0 0 var(--chl-bar);
+}
+/* Text on the yellow background in the light theme */
+html:not(.dm) .table-conversations tbody tr.conv-row.chl-busy .conv-customer-name,
+html:not(.dm) .table-conversations tbody tr.conv-row.chl-busy td.conv-subject p:first-of-type {
+    color: #1f1f1f;
+}
+
+/* Label with the names, shown before the subject */
+.table-conversations .chl-pill:empty {
+    display: none;
+}
+.table-conversations .chl-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+.table-conversations .chl-viewer {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    background-color: var(--chl-pill-bg, #f59e0b);
+    color: var(--chl-pill-text, #3b2600);
+}
+.table-conversations .chl-viewer:before {
+    content: "\25CF\00a0"; /* ● */
+}
+.table-conversations .chl-viewer.chl-viewer-replying:before {
+    content: "\270E\00a0"; /* ✎ */
+}

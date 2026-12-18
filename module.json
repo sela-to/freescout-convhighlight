@@ -1,0 +1,22 @@
+{
+    "name": "ConvHighlight",
+    "alias": "convhighlight",
+    "description": "Wyraźniejsze wyróżnienie nowych (aktywnych) rozmów na intensywny niebiesko oraz podświetlenie na żółto rozmów, które ktoś aktualnie przegląda lub na które odpowiada.",
+    "version": "1.1.0",
+    "detailsUrl": "",
+    "author": "Selato",
+    "authorUrl": "",
+    "requiredAppVersion": "1.8.0",
+    "license": "AGPL-3.0",
+    "keywords": ["highlight", "list", "viewers"],
+    "active": 0,
+    "order": 0,
+    "providers": [
+        "Modules\\ConvHighlight\\Providers\\ConvHighlightServiceProvider"
+    ],
+    "aliases": {},
+    "files": [
+        "start.php"
+    ],
+    "requires": []
+}
