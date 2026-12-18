@@ -13,6 +13,60 @@ $(document).ready(function() {
 	// Viewers added by a realtime event are kept this long even if the server does not list them yet (ms).
 	var EVENT_GRACE = 20000;
 
+	// Settings page (Manage → Settings → Highlighting): live preview and "Restore defaults".
+	var settings_form = $('#chl-settings');
+	if (settings_form.length) {
+		var hexToRgb = function(hex) {
+			return [parseInt(hex.substr(1, 2), 16), parseInt(hex.substr(3, 2), 16), parseInt(hex.substr(5, 2), 16)];
+		};
+		// The same check as isLight() in the service provider.
+		var isLight = function(hex) {
+			var l = $.map(hexToRgb(hex), function(c) {
+				c = c / 255;
+				return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+			});
+			var lum = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+			return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05);
+		};
+		var color = function(key) {
+			return settings_form.find('input[data-key="'+key+'"]').val() || '#000000';
+		};
+		var updatePreview = function() {
+			settings_form.find('.chl-preview').each(function() {
+				var preview = $(this);
+				var theme = preview.attr('data-theme');
+				var bg = color(theme+'_active_bg');
+				preview.find('.chl-preview-active').css({
+					'background-color': bg,
+					'box-shadow': 'inset 5px 0 0 '+color(theme+'_active_bar'),
+					'color': isLight(bg) ? '#111827' : '#f9fafb'
+				});
+				$.each(['busy', 'reply'], function(i, kind) {
+					var bg = color(theme+'_'+kind+'_bg');
+					var accent = color(theme+'_'+kind+'_accent');
+					var row = preview.find('.chl-preview-'+kind);
+					row.css({
+						'background-color': bg,
+						'box-shadow': 'inset 5px 0 0 '+accent,
+						'color': isLight(bg) ? '#111827' : '#f9fafb'
+					});
+					row.find('.chl-preview-pill').css({
+						'background-color': accent,
+						'color': isLight(accent) ? '#1f1f1f' : '#ffffff'
+					});
+				});
+			});
+		};
+		settings_form.on('input change', 'input[type="color"]', updatePreview);
+		$('#chl-reset').on('click', function() {
+			settings_form.find('input[type="color"]').each(function() {
+				$(this).val($(this).attr('data-default'));
+			});
+			updatePreview();
+		});
+		updatePreview();
+	}
+
 	// On a conversation page: tell the server immediately when the user leaves the page,
 	// so that other users stop seeing the conversation as busy right away (not after ~1 minute).
 	var conversation_id = parseInt(getGlobalAttr('conversation_id'));
@@ -208,6 +262,139 @@ $(document).ready(function() {
 			sync();
 		}
 	});
+
+	// ---------- Automatic refresh of the conversations list (optional) ----------
+	// Enabled in Manage → Settings → Highlighting. FreeScout itself refreshes the list only
+	// when a new message arrives; this also picks up status changes, assignments, deletions,
+	// moves and so on, made by other users.
+
+	var refresh_meta = $('meta[name="convhighlight-refresh"]');
+	var refresh_interval = parseInt(refresh_meta.attr('content')) * 1000;
+	var list_loading = false;
+	var list_last_check = Date.now();
+
+	// What the user sees in the table (times like "5 minutes ago" are left out,
+	// so the table is not replaced every minute only because of them).
+	function listSignature(table)
+	{
+		var rows = [];
+		table.find('tr.conv-row').each(function() {
+			var row = $(this);
+			var classes = $.grep((row.attr('class') || '').split(/\s+/), function(c) {
+				return c && !/^chl-/.test(c);
+			}).sort().join('.');
+			rows.push([
+				row.attr('data-conversation_id'),
+				classes,
+				$.trim(row.find('td.conv-customer').text()),
+				$.trim(row.find('td.conv-subject').clone().find('.chl-pill').remove().end().text()),
+				$.trim(row.find('td.conv-owner').text()),
+				$.trim(row.find('td.conv-number').text()),
+				row.find('.conv-star').hasClass('glyphicon-star') ? 1 : 0,
+				row.find('.conv-date a').attr('style') || ''
+			].join('|').replace(/\s+/g, ' '));
+		});
+		rows.push($.trim(table.find('tfoot, .table-footer, .conv-list-pagination').text()).replace(/\s+/g, ' '));
+		return rows.join('\n');
+	}
+
+	// The user is doing something with the list: do not replace it under their hands.
+	function listIsBusy(table)
+	{
+		if (typeof(getSelectedConversations) == "function" && getSelectedConversations().length) {
+			return true;
+		}
+		if (table.find('.dropdown.open, .btn-group.open').length || $('.modal.in').length) {
+			return true;
+		}
+		if ($('body:first').hasClass('body-search')) {
+			return true;
+		}
+		return false;
+	}
+
+	function refreshList()
+	{
+		var table = $('.table-conversations:first');
+		if (!table.length || list_loading || document.hidden || listIsBusy(table)
+			|| typeof(fsAjax) != "function" || typeof(laroute) == "undefined"
+		) {
+			return;
+		}
+		list_last_check = Date.now();
+
+		// The same request as loadConversations() in FreeScout's main.js.
+		var filter = null;
+		var params = {};
+		var sorting = {};
+		var datas = table.data();
+		for (var data_name in datas) {
+			if (/^filter_/.test(data_name)) {
+				if (filter == null) {
+					filter = {};
+				}
+				filter[data_name.replace(/^filter_/, '')] = datas[data_name];
+			} else if (/^param_/.test(data_name)) {
+				params[data_name.replace(/^param_/, '')] = datas[data_name];
+			} else if (/^sorting_/.test(data_name)) {
+				sorting[data_name.replace(/^sorting_/, '')] = datas[data_name];
+			}
+		}
+
+		list_loading = true;
+		fsAjax(
+			{
+				action: 'conversations_pagination',
+				mailbox_id: getGlobalAttr('mailbox_id'),
+				folder_id: getGlobalAttr('folder_id'),
+				filter: filter,
+				params: params,
+				page: table.attr('data-page'),
+				sorting: sorting
+			},
+			laroute.route('conversations.ajax'),
+			function(response) {
+				list_loading = false;
+				if (!response || response.status != 'success' || typeof(response.html) == "undefined") {
+					return;
+				}
+				var current = $('.table-conversations:first');
+				// The user may have started to do something while the request was running.
+				if (!current.length || listIsBusy(current)) {
+					return;
+				}
+				var fresh = $($.parseHTML($.trim(response.html))).filter('.table-conversations').first();
+				if (!fresh.length) {
+					fresh = $($.parseHTML($.trim(response.html))).find('.table-conversations').first();
+				}
+				if (!fresh.length || listSignature(fresh) == listSignature(current)) {
+					return;
+				}
+				current.replaceWith(response.html);
+				// The same as loadConversations() does after loading the table.
+				$.each(['conversationPagination', 'starConversationInit', 'converstationBulkActionsInit', 'convListSortingInit', 'triggersInit'], function(i, fn) {
+					if (typeof(window[fn]) == "function") {
+						window[fn]();
+					}
+				});
+				refreshAllRows();
+			},
+			true, // No loader.
+			function() {
+				// Errors are not shown: the next attempt will come soon.
+				list_loading = false;
+			}
+		);
+	}
+
+	if (refresh_interval >= 5000 && $('.table-conversations').length) {
+		setInterval(refreshList, refresh_interval);
+		document.addEventListener('visibilitychange', function() {
+			if (!document.hidden && Date.now() - list_last_check > refresh_interval) {
+				refreshList();
+			}
+		});
+	}
 
 	// ---------- Realtime events ----------
 

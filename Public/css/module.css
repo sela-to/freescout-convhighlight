@@ -1,21 +1,49 @@
 /*
  * ConvHighlight: colours of conversation rows in the list.
- * To change a colour, edit the variables below (light theme first, then dark mode).
+ * Colours can be changed in Manage → Settings → ConvHighlight.
  */
+
+/* ---------- Colours ----------
+ * Defaults are defined on the table. The colours chosen in
+ * Manage → Settings → ConvHighlight are printed by the module into <head>
+ * (Providers/ConvHighlightServiceProvider.php) and override these.
+ */
+.table-conversations {
+    /* New (active) conversations */
+    --chl-active-bg:          #d6e4ff;
+    --chl-active-hover:       #c7daff;
+    --chl-active-bar:         #1d4ed8;
+    /* Someone is viewing */
+    --chl-busy-bg:            #fff1b8;
+    --chl-busy-hover:         #ffe98f;
+    --chl-busy-accent:        #f59e0b;
+    --chl-busy-pill-text:     #3b2600;
+    /* Someone is replying */
+    --chl-reply-bg:           #ffe27a;
+    --chl-reply-hover:        #ffd84f;
+    --chl-reply-accent:       #d97706;
+    --chl-reply-pill-text:    #ffffff;
+}
+.dm .table-conversations {
+    --chl-active-bg:          #1d3466;
+    --chl-active-hover:       #234080;
+    --chl-active-bar:         #3b82f6;
+    --chl-busy-bg:            #3d3210;
+    --chl-busy-hover:         #4a3c12;
+    --chl-busy-accent:        #facc15;
+    --chl-busy-pill-text:     #2a2000;
+    --chl-reply-bg:           #523f0c;
+    --chl-reply-hover:        #5f4a0e;
+    --chl-reply-accent:       #fbbf24;
+    --chl-reply-pill-text:    #2a2000;
+}
 
 /* ---------- 1. New (active) conversations: a more intense blue ---------- */
 
-/* Light theme */
 .table-conversations tbody tr.conv-row.conv-active {
-    --fs-row-active:       #d6e4ff;
-    --fs-row-active-hover: #c7daff;
-    --fs-row-active-bar:   #1d4ed8;
-}
-/* Dark mode */
-.dm .table-conversations tbody tr.conv-row.conv-active {
-    --fs-row-active:       #1d3466;
-    --fs-row-active-hover: #234080;
-    --fs-row-active-bar:   #3b82f6;
+    --fs-row-active:       var(--chl-active-bg);
+    --fs-row-active-hover: var(--chl-active-hover);
+    --fs-row-active-bar:   var(--chl-active-bar);
 }
 /* Thicker bar on the left edge */
 @media (min-width: 1001px) {
@@ -26,35 +54,20 @@
 
 /* ---------- 2. Conversations someone else is viewing / replying to: yellow ---------- */
 
-/* Light theme */
-.table-conversations tbody tr.chl-busy {
-    --chl-bg:        #fff1b8;
-    --chl-bg-hover:  #ffe98f;
-    --chl-bar:       #f59e0b;
-    --chl-pill-bg:   #f59e0b;
-    --chl-pill-text: #3b2600;
+.table-conversations tbody tr.chl-busy,
+.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]):not(.chl-extra) {
+    --chl-bg:        var(--chl-busy-bg);
+    --chl-bg-hover:  var(--chl-busy-hover);
+    --chl-bar:       var(--chl-busy-accent);
+    --chl-pill-bg:   var(--chl-busy-accent);
+    --chl-pill-text: var(--chl-busy-pill-text);
 }
 .table-conversations tbody tr.chl-busy.chl-replying {
-    --chl-bg:        #ffe27a;
-    --chl-bg-hover:  #ffd84f;
-    --chl-bar:       #d97706;
-    --chl-pill-bg:   #d97706;
-    --chl-pill-text: #ffffff;
-}
-/* Dark mode */
-.dm .table-conversations tbody tr.chl-busy {
-    --chl-bg:        #3d3210;
-    --chl-bg-hover:  #4a3c12;
-    --chl-bar:       #facc15;
-    --chl-pill-bg:   #facc15;
-    --chl-pill-text: #2a2000;
-}
-.dm .table-conversations tbody tr.chl-busy.chl-replying {
-    --chl-bg:        #523f0c;
-    --chl-bg-hover:  #5f4a0e;
-    --chl-bar:       #fbbf24;
-    --chl-pill-bg:   #fbbf24;
-    --chl-pill-text: #2a2000;
+    --chl-bg:        var(--chl-reply-bg);
+    --chl-bg-hover:  var(--chl-reply-hover);
+    --chl-bar:       var(--chl-reply-accent);
+    --chl-pill-bg:   var(--chl-reply-accent);
+    --chl-pill-text: var(--chl-reply-pill-text);
 }
 
 /* "Busy" wins over "new" (blue) and over the default row colour */
@@ -73,6 +86,7 @@
 .table.table-conversations tbody tr.conv-row.chl-busy > td:first-child {
     box-shadow: inset 5px 0 0 var(--chl-bar);
 }
+
 /* Extra rows printed by other modules under the conversation row (e.g. Custom Fields):
    the same yellow, also over their own (e.g. blue "active") background.
    The JS adds .chl-extra; the "+" rule covers the first extra row before the JS runs. */
@@ -85,14 +99,6 @@
     --fs-row-active-hover: var(--chl-bg-hover);
     background-color: var(--chl-bg) !important;
     background-image: none !important;
-}
-.table.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]):not(.chl-extra) {
-    --chl-bg:  #fff1b8;
-    --chl-bar: #f59e0b;
-}
-.dm .table.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]):not(.chl-extra) {
-    --chl-bg:  #3d3210;
-    --chl-bar: #facc15;
 }
 .table.table-conversations tbody tr.chl-extra.chl-busy > td:first-child,
 .table.table-conversations tbody tr.conv-row.chl-busy + tr:not([data-conversation_id]) > td:first-child {
@@ -132,4 +138,60 @@ html:not(.dm) .table-conversations tbody tr.conv-row.chl-busy td.conv-subject p:
 }
 .table-conversations .chl-viewer.chl-viewer-replying:before {
     content: "\270E\00a0"; /* ✎ */
+}
+
+/* ---------- Settings page (Manage → Settings → Highlighting) ---------- */
+#chl-settings .chl-color-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding-top: 4px;
+}
+#chl-settings .chl-color-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal;
+    margin: 0;
+    cursor: pointer;
+}
+#chl-settings input[type="color"] {
+    width: 44px;
+    height: 30px;
+    padding: 2px;
+    border: 1px solid var(--fs-border, #ccc);
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+#chl-settings .chl-preview {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--fs-border, #ddd);
+    max-width: 640px;
+}
+#chl-settings .chl-preview-light { background: #ffffff; color: #374151; }
+#chl-settings .chl-preview-dark  { background: #16181d; color: #d1d5db; }
+#chl-settings .chl-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(127, 127, 127, 0.2);
+    font-size: 14px;
+}
+#chl-settings .chl-preview-row:last-child {
+    border-bottom: 0;
+}
+#chl-settings .chl-preview-active .chl-preview-subject {
+    font-weight: 700;
+}
+#chl-settings .chl-preview-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
 }
