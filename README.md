@@ -23,6 +23,18 @@ Wymagania: FreeScout 1.8.x z włączonymi powiadomieniami w czasie rzeczywistym 
 - Gdy ktoś ma rozmowę otwartą w tle (inna karta na wierzchu) i nie pisze odpowiedzi, FreeScout po ok. 30–60 s
   przestaje go liczyć jako przeglądającego (przez cron `schedule:run`), więc podświetlenie też zniknie.
 
+## Aktualizacje z GitHuba
+Moduł aktualizuje się sam z [GitHub Releases](https://github.com/sela-to/freescout-convhighlight/releases):
+- Codziennie o 04:17 (cron FreeScout `schedule:run`) moduł uruchamia `php artisan freescout:module-update convhighlight`.
+  FreeScout sprawdza wersję w `module.json` najnowszego wydania i gdy jest wyższa, pobiera `ConvHighlight.zip` i instaluje.
+- Nową wersję widać też od razu w **Zarządzaj → Moduły** (przycisk „Aktualizuj”).
+- Ręcznie: `php artisan freescout:module-update convhighlight`.
+
+Wydanie nowej wersji: podnieś `"version"` w `module.json` i wypchnij na `main`. GitHub Actions
+(`.github/workflows/release.yml`) sam zbuduje `ConvHighlight.zip` i opublikuje wydanie `vX.Y.Z`.
+
+Uwaga: wersje do 1.1.0 nie miały adresów aktualizacji, więc wersję 1.2.0 trzeba zainstalować ręcznie raz.
+
 ## Zmiana kolorów
 Wszystkie kolory są na górze pliku `Public/css/module.css` (osobno dla jasnego i ciemnego motywu).
 

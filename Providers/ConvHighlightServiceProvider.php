@@ -43,6 +43,16 @@ class ConvHighlightServiceProvider extends ServiceProvider
      */
     public function hooks()
     {
+        // Automatic updates: once a day check GitHub Releases (latestVersionUrl in module.json)
+        // and install a newer version if there is one. Requires the FreeScout cron (schedule:run).
+        \Eventy::addFilter('schedule', function ($schedule) {
+            $schedule->command('freescout:module-update '.CONVHIGHLIGHT_MODULE)
+                ->dailyAt('04:17')
+                ->withoutOverlapping();
+
+            return $schedule;
+        });
+
         // CSS.
         \Eventy::addFilter('stylesheets', function ($styles) {
             $styles[] = \Module::getPublicPath(CONVHIGHLIGHT_MODULE).'/css/module.css';

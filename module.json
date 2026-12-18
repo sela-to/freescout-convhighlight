@@ -2,13 +2,19 @@
     "name": "ConvHighlight",
     "alias": "convhighlight",
     "description": "Wyraźniejsze wyróżnienie nowych (aktywnych) rozmów na intensywny niebiesko oraz podświetlenie na żółto rozmów, które ktoś aktualnie przegląda lub na które odpowiada.",
-    "version": "1.1.0",
-    "detailsUrl": "",
+    "version": "1.2.0",
+    "detailsUrl": "https://github.com/sela-to/freescout-convhighlight",
     "author": "Selato",
     "authorUrl": "",
+    "latestVersionUrl": "https://github.com/sela-to/freescout-convhighlight/releases/latest/download/module.json",
+    "latestVersionZipUrl": "https://github.com/sela-to/freescout-convhighlight/releases/latest/download/ConvHighlight.zip",
     "requiredAppVersion": "1.8.0",
     "license": "AGPL-3.0",
-    "keywords": ["highlight", "list", "viewers"],
+    "keywords": [
+        "highlight",
+        "list",
+        "viewers"
+    ],
     "active": 0,
     "order": 0,
     "providers": [

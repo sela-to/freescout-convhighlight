@@ -1,0 +1,58 @@
+# Builds ConvHighlight.zip and publishes a GitHub Release whenever the version
+# in module.json changes on main. FreeScout reads the latest release
+# (latestVersionUrl / latestVersionZipUrl in module.json) to update the module.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [module.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(jq -r .version module.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Module version: $VERSION"
+
+      - name: Check if the release already exists
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=1" >> "$GITHUB_OUTPUT"
+            echo "Release v${{ steps.version.outputs.version }} already exists, nothing to do."
+          else
+            echo "exists=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build ConvHighlight.zip
+        if: steps.exists.outputs.exists == '0'
+        run: |
+          mkdir -p build/ConvHighlight
+          rsync -a --exclude '.git' --exclude '.github' --exclude '.gitignore' --exclude 'build' ./ build/ConvHighlight/
+          cd build && zip -qr ConvHighlight.zip ConvHighlight
+          cp ../module.json module.json
+          unzip -l ConvHighlight.zip
+
+      - name: Publish release
+        if: steps.exists.outputs.exists == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" \
+            build/ConvHighlight.zip build/module.json \
+            --title "ConvHighlight ${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            --latest
